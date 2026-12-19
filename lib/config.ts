@@ -5,7 +5,7 @@ export const DISCOUNT_RATE = 0.1
 
 export const CURRENCY = 'TRY'
 
-export const ADMIN_PASSWORD = 'shopAdmin2021!'
-
 export const CART_COOKIE = 'cart'
 export const CUSTOMER_COOKIE = 'customer'
+export const ADMIN_COOKIE = 'admin'
+export const ADMIN_SESSION_HOURS = 8
