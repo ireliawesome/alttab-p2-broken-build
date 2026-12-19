@@ -14,7 +14,7 @@ Bir istek şu yolu izler: **sayfa veya API route → `lib/` altındaki servis mo
 - **Kayıtlı tutarlar:** Sipariş sayfaları tutarı yeniden hesaplamaz, `Order` satırındaki değerleri gösterir.
 - **Şema:** Tablolar `prisma/schema.prisma` içindedir. Şema değişince `npm run db:push` çalıştırılır ve `prisma/seed.ts` güncel tutulur.
 - Sırlar (şifreler, anahtarlar) koda yazılmaz ve istemciye giden (`'use client'`) dosyalardan import edilmez. Ortam değişkeninden okunur, `.env.example`'da boş olarak belgelenir, yerelde `.env.local`'a yazılır.
-- **Oturum:** Müşteri kimliği ve yönetici oturumu yalnızca `lib/session.ts` ile okunur/yazılır (imzalı çerez). Yönetici yetkisi her zaman sunucuda denetlenir; istemci tarafı bayraklar (`sessionStorage` vb.) yetki için kullanılmaz. Müşteriye ait veri sorgularında `customerId` koşulu servis içinde uygulanır; başkasına ait kayıt `not_found` döner.
+- **Oturum:** Müşteri kimliği ve yönetici oturumu yalnızca `lib/session.ts` ile okunur/yazılır (imzalı çerez). Yönetici yetkisi her zaman sunucuda denetlenir; istemci tarafı bayraklar (`sessionStorage` vb.) yetki için kullanılmaz. Yöneticiye özel API'ler `app/api/admin/` altına konur; `middleware.ts` bu yolun tamamını korur. Bu klasör dışına yönetici uç noktası eklenmez. Müşteriye ait veri sorgularında `customerId` koşulu servis içinde uygulanır; başkasına ait kayıt `not_found` döner.
 
 ## Mesajlar
 
