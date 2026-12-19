@@ -55,6 +55,11 @@ prisma/       şema ve seed
 tests/        testler
 ```
 
+## Görünüm
+
+- Tasarım: tek kahraman obje + editoryal ürün ızgarası. Yazı tipleri `public/fonts/` (Anton başlık, DM Sans metin, ikisi de OFL).
+- Ürün görselleri `public/images/products/<slug>.jpg`; eşleme ve kategori renkleri `lib/media.ts`. Görseli olmayan ürün kategori renginde baş harfle gösterilir.
+
 ## Fiyat hesabı
 
 Sepet ve sipariş tutarları yalnızca `lib/pricing.ts` içindeki `calculateTotal()` ile hesaplanır. Sıra:

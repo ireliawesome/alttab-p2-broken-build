@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatTL } from '@/utils/money'
+import ProductImage from '@/components/ProductImage'
+import { isLowStock } from '@/lib/stock'
 
 export default function ProductList({ categories }: { categories: string[] }) {
   const [products, setProducts] = useState<any[]>([])
@@ -34,8 +36,8 @@ export default function ProductList({ categories }: { categories: string[] }) {
 
   return (
     <div>
-      <form className="row" onSubmit={onSearch}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün ara..." style={{ flex: 1 }} />
+      <form className="toolbar" onSubmit={onSearch} role="search">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün ara…" aria-label="Ürün ara" />
         <select value={category} onChange={(e) => onCategory(e.target.value)} aria-label="Kategori">
           <option value="">Tümü</option>
           {categories.map((c) => (
@@ -46,18 +48,25 @@ export default function ProductList({ categories }: { categories: string[] }) {
         </select>
         <button type="submit">Ara</button>
       </form>
-      {loading && <p className="muted">Yükleniyor...</p>}
-      {!loading && products.length === 0 && <p>Sonuç bulunamadı.</p>}
-      <div className="grid">
+      {loading && <p className="muted">Yükleniyor…</p>}
+      {!loading && products.length === 0 && <p className="empty">Sonuç bulunamadı.</p>}
+      <div className="product-grid">
         {products.map((p) => (
-          <div className="card" key={p.id}>
-            <h3>
-              <Link href={'/products/' + p.id}>{p.name}</Link>
-            </h3>
-            <div className="muted">{p.category}</div>
-            <div className="price">{formatTL(p.price)}</div>
-            <div className="muted">Stok: {p.stock}</div>
-          </div>
+          <Link href={'/products/' + p.id} className="product-card" key={p.id}>
+            <ProductImage name={p.name} category={p.category} />
+            <div className="product-card-body">
+              <span className="eyebrow">{p.category}</span>
+              <h3>{p.name}</h3>
+              <div className="product-card-foot">
+                <span className="price">{formatTL(p.price)}</span>
+                {p.stock === 0 ? (
+                  <span className="tag tag-muted">Tükendi</span>
+                ) : (
+                  isLowStock(p.stock) && <span className="tag">Son {p.stock} adet</span>
+                )}
+              </div>
+            </div>
+          </Link>
         ))}
       </div>
     </div>

@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 
 export default function AddToCartButton({ productId, disabled }: { productId: number; disabled?: boolean }) {
   const [qty, setQty] = useState(1)
-  const [msg, setMsg] = useState('')
+  const [added, setAdded] = useState(false)
 
   async function add() {
     await fetch('/api/cart', {
@@ -12,17 +13,27 @@ export default function AddToCartButton({ productId, disabled }: { productId: nu
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ productId, quantity: qty }),
     })
-    setMsg('Sepete eklendi')
-    setTimeout(() => setMsg(''), 2000)
+    setAdded(true)
   }
 
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} style={{ width: 70 }} />
-      <button onClick={add} disabled={disabled}>
+    <div className="add-to-cart">
+      <input
+        type="number"
+        min={1}
+        value={qty}
+        onChange={(e) => setQty(Number(e.target.value))}
+        aria-label="Adet"
+        className="qty"
+      />
+      <button onClick={add} disabled={disabled} className="button-lg">
         Sepete ekle
       </button>
-      {msg && <span className="muted">{msg}</span>}
+      {added && (
+        <span className="added" role="status">
+          Sepete eklendi. <Link href="/cart">Sepete git</Link>
+        </span>
+      )}
     </div>
   )
 }
