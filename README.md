@@ -40,6 +40,7 @@ lib/
   session.ts    imzalı müşteri ve yönetici çerezleri
   admin.ts      yönetici şifre doğrulaması
   products.ts   ürün yönetimi (ekleme, fiyat, stok)
+  stock.ts      düşük stok kuralı (istemciyle paylaşılır)
 middleware.ts   /api/admin/* için yönetici oturumu kontrolü
   validation.ts girdi doğrulaması
   result.ts     servis sonuç tipi ve HTTP yanıtı
@@ -78,3 +79,4 @@ Sepet API'si (`GET /api/cart`) tutarları sunucuda hesaplayıp döner; sayfalar 
 - Giriş: `POST /api/auth/admin` `{ password }` → şifre sunucuda `ADMIN_PASSWORD` ile karşılaştırılır, başarılıysa imzalı, `httpOnly`, 8 saat geçerli `admin` çerezi verilir. Çıkış: `DELETE /api/auth/admin`.
 - `/api/admin/*` uç noktalarının tamamı `middleware.ts` ile korunur (Node.js runtime): geçerli yönetici çerezi yoksa `401 { error: "Bu işlem için yönetici girişi gerekli." }`. Bu klasöre eklenen yeni uç nokta da kendiliğinden korunur. Giriş uç noktası bu yüzden `/api/auth/admin` altındadır.
 - `GET/POST/PUT /api/admin/products`, `POST /api/admin/stock`: stok 0 veya daha büyük tam sayı, fiyat 0'dan büyük, yeni üründe ad zorunlu; aksi halde `400 { fieldErrors }`. Olmayan ürün `404`.
+- Düşük stok: stoğu `LOW_STOCK_THRESHOLD` (`lib/config.ts`, 5) ve altında olan ürünler panelin üstündeki bantta en az stoklu önce listelenir ve tabloda vurgulanır. Bant, kaydedilmiş stok değerlerinden hesaplanır.

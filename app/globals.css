@@ -25,3 +25,7 @@ form.row { display: flex; gap: 8px; margin-bottom: 16px; }
 input[aria-invalid='true'] { border-color: #b42318; }
 button.danger { background: #b42318; }
 button:disabled { opacity: 0.6; cursor: default; }
+.alert.warn { background: #fff4e5; border: 1px solid #f5c26b; }
+.alert.warn ul { margin: 6px 0 0; padding-left: 20px; }
+tr.low-stock td { background: #fff4e5; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 10px; background: #b54708; color: #fff; font-size: 11px; }
