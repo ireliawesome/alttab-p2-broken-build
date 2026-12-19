@@ -4,6 +4,12 @@ Bu repoda çalışan geliştiriciler ve kodlama ajanları için kurallar. Kurulu
 
 ## Mimari
 
+Bir istek şu yolu izler: **sayfa veya API route → `lib/` altındaki servis modülü (ör. `lib/orders.ts`) → Prisma**.
+
+- **İş kuralları** servis modüllerinde olur. Route handler'lar ve sayfalar kural içermez; girdiyi servise verir, sonucu `toResponse` ile döner. Servisler Next.js'e (`cookies()` vb.) bağlı değildir; çerez okuma/yazma route'ta kalır.
+- **Girdi doğrulaması** `lib/validation.ts` içindedir.
+- **Sonuç tipi:** Servisler `lib/result.ts`'teki `Result<T>` döner. Hata `{ ok: false, reason, error?, fieldErrors? }` biçimindedir. `toResponse` durum kodunu verir: `invalid` → 400, `forbidden` → 403, `not_found` → 404, `conflict` → 409, `error` → 500. Hata gövdesi `{ "error": "...", "fieldErrors": { "alan": "..." } }` biçimindedir.
+- **Stok** değişiklikleri sipariş kaydıyla aynı `prisma.$transaction` içinde ve koşullu (`stock >= adet`) yapılır.
 - **Fiyat:** Tutar hesabı yalnızca `lib/pricing.ts` → `calculateTotal()` içinde olur. Sayfa, bileşen veya route içinde toplam, indirim ya da KDV hesaplanmaz. Oranlar ve eşikler `lib/config.ts` içindedir.
 - **Kayıtlı tutarlar:** Sipariş sayfaları tutarı yeniden hesaplamaz, `Order` satırındaki değerleri gösterir.
 - **Şema:** Tablolar `prisma/schema.prisma` içindedir. Şema değişince `npm run db:push` çalıştırılır ve `prisma/seed.ts` güncel tutulur.
@@ -12,11 +18,13 @@ Bu repoda çalışan geliştiriciler ve kodlama ajanları için kurallar. Kurulu
 ## Mesajlar
 
 - Kullanıcıya gösterilen mesajlar Türkçedir ve nokta ile biter.
-- Aynı mesaj birden fazla yerde kullanılıyorsa tek bir sabitte tutulur.
+- Aynı mesaj birden fazla yerde kullanılıyorsa tek bir sabitte tutulur. İstemci bileşenlerinin de kullandığı mesajlar `lib/messages.ts` içindedir (bu dosya sunucu koduna import etmez).
 
 ## Testler
 
 - Testler `tests/` altındadır ve Vitest ile çalışır (`*.test.ts`). `npm test` testlerin tip denetimini de yapar.
+- Veritabanı testleri geçici bir SQLite dosyası kullanır (`vitest.config.ts` + `tests/global-setup.ts`); `prisma/dev.db`'ye dokunmaz. Dosyalar sırayla çalışır. Veritabanı kullanan test dosyası `useCleanDatabase()` çağırır; örnek veri yardımcıları `tests/helpers.ts` içindedir.
+- Servis kuralları servis adına göre (`orders.test.ts` …), doğrulamalar `validation.test.ts`'te test edilir.
 - Testlerde kullanıcı mesajlarının beklenen metni açıkça yazılır; mesaj sabitleri testte import edilmez.
 - Testler bugünün gerçek tarihine bağlı olmamalıdır.
 - Sayfa testi altyapısı yoktur. Arayüz değişiklikleri tarayıcıda elle doğrulanır ve PR açıklamasına yazılır.

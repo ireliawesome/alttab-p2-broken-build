@@ -30,7 +30,14 @@ Veritabanı adresi `.env` içindeki `DATABASE_URL` ile belirlenir (varsayılan `
 ```
 app/          sayfalar ve API route'ları (app/api)
 components/   UI bileşenleri
-lib/          veritabanı, fiyat hesabı (pricing.ts), ayarlar (config.ts), sepet çerezi
+lib/
+  orders.ts     sipariş iş kuralları
+  validation.ts girdi doğrulaması
+  result.ts     servis sonuç tipi ve HTTP yanıtı
+  messages.ts   istemciyle paylaşılan mesajlar
+  pricing.ts    fiyat hesabı
+  config.ts     ayarlar
+  db.ts, cart.ts
 utils/        küçük yardımcılar (para biçimi, sipariş durum etiketleri, çerez ayrıştırma)
 helpers/      tarih ve sepet yardımcıları
 prisma/       şema ve seed
@@ -51,4 +58,5 @@ Sepet API'si (`GET /api/cart`) tutarları sunucuda hesaplayıp döner; sayfalar 
 ## Sepet ve sipariş
 
 - Sepet `cart` çerezinde tutulur.
-- Sipariş: `/checkout` → `POST /api/orders`.
+- Sipariş: `/checkout` → `POST /api/orders` → `lib/orders.ts` → `createOrder()`. Stok, sipariş kaydıyla aynı transaction içinde koşullu düşülür; eşzamanlı siparişlerde stok eksiye düşmez.
+- Hatalar: alan hataları `400 { fieldErrors }`, yetersiz stok `409 { error }`, beklenmeyen hata `500 { error }`. Başarılı yanıt `{ id, customerId, total }`.

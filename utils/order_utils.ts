@@ -10,3 +10,7 @@ export function order_status_label(status: string) {
       return status
   }
 }
+
+export function formatOrderNo(id: number) {
+  return 'SP-' + String(id).padStart(6, '0')
+}

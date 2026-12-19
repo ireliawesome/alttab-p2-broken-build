@@ -7,7 +7,7 @@ export function parseCart(raw: string | undefined): CartLine[] {
     if (!Array.isArray(data)) return []
     return data
       .map((x: any) => ({ productId: Number(x.productId), quantity: Number(x.quantity) }))
-      .filter((x) => x.productId > 0 && x.quantity > 0)
+      .filter((x) => Number.isInteger(x.productId) && Number.isInteger(x.quantity) && x.productId > 0 && x.quantity > 0)
   } catch (e) {
     return []
   }
