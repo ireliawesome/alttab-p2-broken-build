@@ -42,3 +42,5 @@ export function applyCoupon(amount: number, percent: number) {
   if (percent <= 0 || percent > 100) return 0
   return round2((amount * percent) / 100)
 }
+
+export const VOLUME_DISCOUNT_TEXT = `${DISCOUNT_THRESHOLD} ₺ üzeri siparişlerde %${DISCOUNT_RATE * 100} indirim`

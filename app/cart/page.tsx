@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatTL } from '@/utils/money'
 import Totals from '@/components/Totals'
+import ProductImage from '@/components/ProductImage'
 
 export default function CartPage() {
   const [items, setItems] = useState<any[]>([])
@@ -63,7 +64,12 @@ export default function CartPage() {
         <tbody>
           {items.map((i) => (
             <tr key={i.productId}>
-              <td>{i.product.name}</td>
+              <td>
+                <Link href={'/products/' + i.productId} className="cart-item">
+                  <ProductImage name={i.product.name} category={i.product.category} />
+                  {i.product.name}
+                </Link>
+              </td>
               <td>{formatTL(i.product.price)}</td>
               <td>
                 <input
