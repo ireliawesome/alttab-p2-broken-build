@@ -3,16 +3,18 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatTL } from '@/utils/money'
-import { calcCartTotal } from '@/helpers/cartHelpers'
+import Totals from '@/components/Totals'
 
 export default function CartPage() {
   const [items, setItems] = useState<any[]>([])
+  const [totals, setTotals] = useState<any>(null)
   const [loaded, setLoaded] = useState(false)
 
   async function load() {
     const res = await fetch('/api/cart', { cache: 'no-store' })
     const data = await res.json()
     setItems(data.items || [])
+    setTotals(data.totals)
     setLoaded(true)
   }
 
@@ -44,8 +46,6 @@ export default function CartPage() {
         </p>
       </div>
     )
-
-  const totals = calcCartTotal(items)
 
   return (
     <div>
@@ -85,29 +85,11 @@ export default function CartPage() {
         </tbody>
       </table>
 
-      <div className="totals card">
-        <div>
-          <span>Ara toplam</span>
-          <span>{formatTL(totals.subtotal)}</span>
-        </div>
-        {totals.discount > 0 && (
-          <div>
-            <span>İndirim (%10)</span>
-            <span>-{formatTL(totals.discount)}</span>
-          </div>
-        )}
-        <div>
-          <span>KDV (%20)</span>
-          <span>{formatTL(totals.tax)}</span>
-        </div>
-        <div className="grand">
-          <span>Toplam</span>
-          <span>{formatTL(totals.total)}</span>
-        </div>
+      <Totals {...totals}>
         <Link href="/checkout">
           <button style={{ width: '100%', marginTop: 10 }}>Siparişi tamamla</button>
         </Link>
-      </div>
+      </Totals>
     </div>
   )
 }

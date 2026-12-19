@@ -1,49 +1,44 @@
 /**
  * Pricing
  *
- * Sepet ve sipariş tutarları bu modül üzerinden hesaplanır.
- * Kupon desteği için applyCoupon hazır.
+ * Sepet ve sipariş tutarları yalnızca bu modül üzerinden hesaplanır.
+ * Sıra: ara toplam → hacim indirimi → kupon indirimi → KDV.
  */
-import { TAX_RATE } from './config'
+import { TAX_RATE, DISCOUNT_THRESHOLD, DISCOUNT_RATE } from './config'
+import { round2 } from '@/utils/money'
 
 export interface PriceLine {
   unitPrice: number
-  qty: number
+  quantity: number
 }
 
 export interface PriceResult {
-  net: number
+  subtotal: number
+  volumeDiscount: number
+  couponDiscount: number
   discount: number
-  kdv: number
-  grandTotal: number
+  tax: number
+  total: number
 }
 
-const VOLUME_DISCOUNT_LIMIT = 500
-const VOLUME_DISCOUNT = 0.05
-
 export function calculateTotal(lines: PriceLine[], couponPercent = 0): PriceResult {
-  const net = lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0)
-
-  let discount = 0
-  if (net >= VOLUME_DISCOUNT_LIMIT) {
-    discount += net * VOLUME_DISCOUNT
-  }
-  if (couponPercent > 0) {
-    discount += applyCoupon(net, couponPercent)
-  }
-
-  const kdv = (net - discount) * TAX_RATE
-  const grandTotal = net - discount + kdv
+  const subtotal = round2(lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0))
+  const volumeDiscount = subtotal > DISCOUNT_THRESHOLD ? round2(subtotal * DISCOUNT_RATE) : 0
+  const couponDiscount = applyCoupon(subtotal - volumeDiscount, couponPercent)
+  const discount = round2(volumeDiscount + couponDiscount)
+  const tax = round2((subtotal - discount) * TAX_RATE)
 
   return {
-    net: Number(net.toFixed(2)),
-    discount: Number(discount.toFixed(2)),
-    kdv: Number(kdv.toFixed(2)),
-    grandTotal: Number(grandTotal.toFixed(2)),
+    subtotal,
+    volumeDiscount,
+    couponDiscount,
+    discount,
+    tax,
+    total: round2(subtotal - discount + tax),
   }
 }
 
 export function applyCoupon(amount: number, percent: number) {
   if (percent <= 0 || percent > 100) return 0
-  return (amount * percent) / 100
+  return round2((amount * percent) / 100)
 }
