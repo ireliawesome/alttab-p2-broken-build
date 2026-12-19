@@ -10,11 +10,3 @@ export function groupByCategory(products: any[]) {
   }
   return out
 }
-
-export function formatOrderNo(id: number) {
-  return 'SP-' + String(id).padStart(6, '0')
-}
-
-export function isValidEmail(email: string) {
-  return /^[^@]+@[^@]+\.[a-z]+$/.test(email)
-}
