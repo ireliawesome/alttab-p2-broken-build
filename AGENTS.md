@@ -9,6 +9,7 @@ Bir istek şu yolu izler: **sayfa veya API route → `lib/` altındaki servis mo
 - **İş kuralları** servis modüllerinde olur. Route handler'lar ve sayfalar kural içermez; girdiyi servise verir, sonucu `toResponse` ile döner. Servisler Next.js'e (`cookies()` vb.) bağlı değildir; çerez okuma/yazma route'ta kalır.
 - **Girdi doğrulaması** `lib/validation.ts` içindedir.
 - **Sonuç tipi:** Servisler `lib/result.ts`'teki `Result<T>` döner. Hata `{ ok: false, reason, error?, fieldErrors? }` biçimindedir. `toResponse` durum kodunu verir: `invalid` → 400, `forbidden` → 403, `not_found` → 404, `conflict` → 409, `error` → 500. Hata gövdesi `{ "error": "...", "fieldErrors": { "alan": "..." } }` biçimindedir.
+- **Ham SQL** (`$queryRawUnsafe`, `$executeRawUnsafe`) kullanıcı girdisiyle kullanılmaz; sorgular Prisma ile yazılır.
 - **Stok** değişiklikleri sipariş kaydıyla aynı `prisma.$transaction` içinde ve koşullu (`stock >= adet`) yapılır.
 - **Fiyat:** Tutar hesabı yalnızca `lib/pricing.ts` → `calculateTotal()` içinde olur. Sayfa, bileşen veya route içinde toplam, indirim ya da KDV hesaplanmaz. Oranlar ve eşikler `lib/config.ts` içindedir.
 - **Kayıtlı tutarlar:** Sipariş sayfaları tutarı yeniden hesaplamaz, `Order` satırındaki değerleri gösterir.

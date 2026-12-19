@@ -39,6 +39,7 @@ lib/
   orders.ts     sipariş iş kuralları (oluşturma, listeleme, iptal)
   session.ts    imzalı müşteri ve yönetici çerezleri
   admin.ts      yönetici şifre doğrulaması
+  catalog.ts    müşteriye açık ürün listesi ve arama
   products.ts   ürün yönetimi (ekleme, fiyat, stok)
   stock.ts      düşük stok kuralı (istemciyle paylaşılır)
 middleware.ts   /api/admin/* için yönetici oturumu kontrolü
@@ -64,6 +65,10 @@ Sepet ve sipariş tutarları yalnızca `lib/pricing.ts` içindeki `calculateTota
 4. KDV: indirimlerden sonra kalan tutarın **%20**'si
 
 Sepet API'si (`GET /api/cart`) tutarları sunucuda hesaplayıp döner; sayfalar kendi hesaplarını yapmaz. Sipariş oluşurken hesaplanan tutarlar `Order` satırına kaydedilir ve sipariş sayfaları bu kayıtlı değerleri gösterir.
+
+## Arama
+
+`GET /api/search?q=...` → `lib/catalog.ts` → `searchProducts()`. Ad ve açıklamada, büyük/küçük harf duyarsız (ASCII) arar; sonuçlar ada göre sıralıdır, boş arama tüm ürünleri döner. Kullanıcı metni SQL'e eklenmez; `%` ve `_` düz metin olarak aranır.
 
 ## Sepet ve sipariş
 
