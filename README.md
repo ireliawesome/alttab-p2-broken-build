@@ -6,7 +6,7 @@
 
 ```bash
 npm install          # postinstall adımı Prisma Client'ı üretir
-cp .env.example .env.local   # SESSION_SECRET'ı doldurun: openssl rand -base64 32
+cp .env.example .env.local   # SESSION_SECRET (openssl rand -base64 32) ve ADMIN_PASSWORD'ü doldurun
 npm run setup        # şemayı veritabanına uygular ve örnek veriyi yükler
 npm run dev          # http://localhost:3000
 ```
@@ -16,6 +16,8 @@ npm run dev          # http://localhost:3000
 Veritabanı adresi `.env` içindeki `DATABASE_URL` ile belirlenir (varsayılan `prisma/dev.db`).
 
 `SESSION_SECRET` müşteri çerezini imzalar. Geliştirmede tanımlı değilse sabit bir geliştirme anahtarı kullanılır; **üretimde zorunludur**, yoksa uygulama hata verir. Sırlar `.env.local`'a yazılır (git'e girmez).
+
+`ADMIN_PASSWORD` yönetici paneli (`/admin`) şifresidir. Boşsa yönetici girişi kapalıdır.
 
 ## Komutlar
 
@@ -35,7 +37,8 @@ app/          sayfalar ve API route'ları (app/api)
 components/   UI bileşenleri
 lib/
   orders.ts     sipariş iş kuralları (oluşturma, listeleme, iptal)
-  session.ts    imzalı müşteri çerezi
+  session.ts    imzalı müşteri ve yönetici çerezleri
+  admin.ts      yönetici şifre doğrulaması
   validation.ts girdi doğrulaması
   result.ts     servis sonuç tipi ve HTTP yanıtı
   messages.ts   istemciyle paylaşılan mesajlar
@@ -66,3 +69,8 @@ Sepet API'si (`GET /api/cart`) tutarları sunucuda hesaplayıp döner; sayfalar 
 - Müşteri kimliği imzalı, `httpOnly` `customer` çerezinde tutulur (`lib/session.ts`). Sipariş listesi, detayı ve iptali yalnızca bu çerezin sahibine açıktır; başkasının siparişi 404 döner. Giriş sistemi yoktur: checkout'ta girilen e-postanın müşterisi oturuma yazılır.
 - İptal: `POST /api/orders/[id]/cancel`. Yalnızca "Hazırlanıyor" (`PENDING`) sipariş iptal edilir; durum değişikliği ve stok iadesi tek transaction içinde ve koşullu yapılır, çift iptalde stok iki kez artmaz.
 - Hatalar: alan hataları `400 { fieldErrors }`, yetersiz stok `409 { error }`, beklenmeyen hata `500 { error }`. Başarılı yanıt `{ id, customerId, total }`.
+
+## Yönetim paneli
+
+- `/admin` sunucu bileşenidir; yönetici çerezi yoksa yalnızca giriş formu döner, ürün verisi sayfaya gelmez.
+- Giriş: `POST /api/auth/admin` `{ password }` → şifre sunucuda `ADMIN_PASSWORD` ile karşılaştırılır, başarılıysa imzalı, `httpOnly`, 8 saat geçerli `admin` çerezi verilir. Çıkış: `DELETE /api/auth/admin`.

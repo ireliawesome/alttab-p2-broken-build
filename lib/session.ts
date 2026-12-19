@@ -1,7 +1,7 @@
-// İmzalı çerezler: müşteri oturumu. İmza, çerezin tarayıcıda değiştirilmesini engeller.
+// İmzalı çerezler: müşteri ve yönetici oturumu. İmza, çerezin tarayıcıda değiştirilmesini engeller.
 import { createHmac, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
-import { CUSTOMER_COOKIE } from './config'
+import { ADMIN_COOKIE, ADMIN_SESSION_HOURS, CUSTOMER_COOKIE } from './config'
 
 function secret() {
   const value = process.env.SESSION_SECRET
@@ -42,4 +42,33 @@ export async function getSessionCustomerId(): Promise<number | null> {
 export async function setSessionCustomer(customerId: number) {
   const store = await cookies()
   store.set(CUSTOMER_COOKIE, signValue(String(customerId)), { ...cookieOptions, maxAge: 60 * 60 * 24 * 365 })
+}
+
+const ADMIN_SESSION_MS = ADMIN_SESSION_HOURS * 60 * 60 * 1000
+
+export function createAdminToken(now = Date.now()) {
+  return signValue('admin:' + now)
+}
+
+// Yönetici çerezi imzalıysa ve süresi dolmadıysa geçerlidir.
+export function isValidAdminToken(token: string | undefined, now = Date.now()) {
+  const value = verifyValue(token)
+  if (!value?.startsWith('admin:')) return false
+  const issuedAt = Number(value.slice('admin:'.length))
+  return Number.isFinite(issuedAt) && issuedAt <= now && now - issuedAt < ADMIN_SESSION_MS
+}
+
+export async function isAdmin() {
+  const store = await cookies()
+  return isValidAdminToken(store.get(ADMIN_COOKIE)?.value)
+}
+
+export async function setAdminSession() {
+  const store = await cookies()
+  store.set(ADMIN_COOKIE, createAdminToken(), { ...cookieOptions, maxAge: ADMIN_SESSION_MS / 1000 })
+}
+
+export async function clearAdminSession() {
+  const store = await cookies()
+  store.delete(ADMIN_COOKIE)
 }
