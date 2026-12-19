@@ -13,7 +13,8 @@ Bir istek şu yolu izler: **sayfa veya API route → `lib/` altındaki servis mo
 - **Fiyat:** Tutar hesabı yalnızca `lib/pricing.ts` → `calculateTotal()` içinde olur. Sayfa, bileşen veya route içinde toplam, indirim ya da KDV hesaplanmaz. Oranlar ve eşikler `lib/config.ts` içindedir.
 - **Kayıtlı tutarlar:** Sipariş sayfaları tutarı yeniden hesaplamaz, `Order` satırındaki değerleri gösterir.
 - **Şema:** Tablolar `prisma/schema.prisma` içindedir. Şema değişince `npm run db:push` çalıştırılır ve `prisma/seed.ts` güncel tutulur.
-- Sırlar (şifreler, anahtarlar) koda yazılmaz ve istemciye giden (`'use client'`) dosyalardan import edilmez.
+- Sırlar (şifreler, anahtarlar) koda yazılmaz ve istemciye giden (`'use client'`) dosyalardan import edilmez. Ortam değişkeninden okunur, `.env.example`'da boş olarak belgelenir, yerelde `.env.local`'a yazılır.
+- **Oturum:** Müşteri kimliği yalnızca `lib/session.ts` ile okunur/yazılır (imzalı çerez). Müşteriye ait veri sorgularında `customerId` koşulu servis içinde uygulanır; başkasına ait kayıt `not_found` döner.
 
 ## Mesajlar
 

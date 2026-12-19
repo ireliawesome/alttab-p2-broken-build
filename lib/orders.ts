@@ -1,9 +1,9 @@
-// Sipariş iş kuralları: sipariş oluşturma.
+// Sipariş iş kuralları: oluşturma, listeleme ve iptal.
 import prisma from './db'
 import { calculateTotal } from './pricing'
 import { ok, fail, Result } from './result'
 import { validateCheckout } from './validation'
-import { ORDER_FAILED_MESSAGE } from './messages'
+import { CANCEL_FAILED_MESSAGE, ORDER_FAILED_MESSAGE } from './messages'
 import type { CartLine } from '@/utils/cart_cookie'
 
 export const EMPTY_CART_MESSAGE = 'Sepetiniz boş.'
@@ -73,4 +73,61 @@ export async function createOrder(body: any, cart: CartLine[]): Promise<Result<C
     console.error('order error', err)
     return fail('error', ORDER_FAILED_MESSAGE)
   }
+}
+
+export const ORDER_NOT_FOUND_MESSAGE = 'Sipariş bulunamadı.'
+export const ORDER_SHIPPED_MESSAGE = 'Kargoya verilmiş sipariş iptal edilemez.'
+export const ORDER_ALREADY_CANCELLED_MESSAGE = 'Bu sipariş zaten iptal edilmiş.'
+export const ORDER_NOT_CANCELLABLE_MESSAGE = 'Bu sipariş iptal edilemez.'
+
+// Müşterinin siparişleri; oturum yoksa boş liste.
+export async function listOrders(customerId: number | null) {
+  if (!customerId) return []
+  return prisma.order.findMany({ where: { customerId }, include: { items: true }, orderBy: { createdAt: 'desc' } })
+}
+
+// Siparişi yalnızca sahibine gösterir; başkasının siparişi "yok" sayılır.
+export async function getOrder(orderId: number, customerId: number | null) {
+  if (!customerId || !Number.isInteger(orderId)) return null
+  return prisma.order.findFirst({
+    where: { id: orderId, customerId },
+    include: { items: { include: { product: true } }, customer: true },
+  })
+}
+
+export const canCancel = (status: string) => status === 'PENDING'
+
+function cancelError(status: string) {
+  if (status === 'SHIPPED') return ORDER_SHIPPED_MESSAGE
+  if (status === 'CANCELLED') return ORDER_ALREADY_CANCELLED_MESSAGE
+  return ORDER_NOT_CANCELLABLE_MESSAGE
+}
+
+class CancelConflict extends Error {}
+
+export async function cancelOrder(orderId: number, customerId: number | null): Promise<Result<{ id: number; status: string }>> {
+  const order = await getOrder(orderId, customerId)
+  if (!order) return fail('not_found', ORDER_NOT_FOUND_MESSAGE)
+  if (!canCancel(order.status)) return fail('conflict', cancelError(order.status))
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: order.id, status: 'PENDING' },
+        data: { status: 'CANCELLED' },
+      })
+      if (updated.count === 0) {
+        const current = await tx.order.findUnique({ where: { id: order.id } })
+        throw new CancelConflict(cancelError(current?.status ?? ''))
+      }
+      for (const item of order.items) {
+        await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } })
+      }
+    })
+  } catch (err) {
+    if (err instanceof CancelConflict) return fail('conflict', err.message)
+    console.error('cancel error', err)
+    return fail('error', CANCEL_FAILED_MESSAGE)
+  }
+  return ok({ id: order.id, status: 'CANCELLED' })
 }
