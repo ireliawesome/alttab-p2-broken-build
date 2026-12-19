@@ -1,10 +1,13 @@
 import ProductList from '@/components/productList'
+import { listCategories } from '@/lib/catalog'
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic'
+
+export default async function HomePage() {
   return (
     <div>
       <h1>Ürünler</h1>
-      <ProductList />
+      <ProductList categories={await listCategories()} />
     </div>
   )
 }

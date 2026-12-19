@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import prisma from '@/lib/db'
-import { searchProducts } from '@/lib/catalog'
+import { listCategories, searchProducts } from '@/lib/catalog'
 import { addProduct, useCleanDatabase } from './helpers'
 
 useCleanDatabase()
@@ -15,6 +15,7 @@ async function seed() {
 }
 
 const names = async (q: unknown) => (await searchProducts(q)).map((p) => p.name)
+const namesIn = async (q: unknown, category: unknown) => (await searchProducts(q, category)).map((p) => p.name)
 
 describe('searchProducts', () => {
   it('ad ve açıklamada arar, ada göre sıralar', async () => {
@@ -50,5 +51,39 @@ describe('searchProducts', () => {
     await seed()
     const [p] = await searchProducts('Termos')
     expect(Object.keys(p).sort()).toEqual(['category', 'createdAt', 'description', 'id', 'name', 'price', 'stock', 'updated_at'])
+  })
+})
+
+describe('kategori filtresi', () => {
+  it('kategorileri tekrarsız ve Türkçe alfabetik döner', async () => {
+    await addProduct({ name: 'A', category: 'outdoor' })
+    await addProduct({ name: 'B', category: 'çay' })
+    await addProduct({ name: 'C', category: 'mutfak' })
+    await addProduct({ name: 'D', category: 'mutfak' })
+    await addProduct({ name: 'E', category: 'ev' })
+    expect(await listCategories()).toEqual(['çay', 'ev', 'mutfak', 'outdoor'])
+  })
+
+  it('yalnız kategoriyle o kategorinin ürünlerini döner', async () => {
+    await seed()
+    expect(await namesIn('', 'mutfak')).toEqual(['French Press', 'Kahve Çekirdeği'])
+  })
+
+  it('metin ve kategori birlikte uygulanır', async () => {
+    await seed()
+    expect(await namesIn('e', 'mutfak')).toEqual(['French Press', 'Kahve Çekirdeği'])
+    expect(await namesIn('termos', 'mutfak')).toEqual([])
+    expect(await namesIn('termos', 'outdoor')).toEqual(['Termos 500ml'])
+  })
+
+  it('olmayan kategoride boş liste döner', async () => {
+    await seed()
+    expect(await namesIn('', 'yok-boyle-kategori')).toEqual([])
+  })
+
+  it('boş kategori (Tümü) filtre uygulamaz', async () => {
+    await seed()
+    expect(await namesIn('', '')).toHaveLength(5)
+    expect(await namesIn('', null)).toHaveLength(5)
   })
 })

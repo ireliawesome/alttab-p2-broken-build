@@ -4,33 +4,46 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatTL } from '@/utils/money'
 
-export default function ProductList() {
+export default function ProductList({ categories }: { categories: string[] }) {
   const [products, setProducts] = useState<any[]>([])
   const [q, setQ] = useState('')
+  const [category, setCategory] = useState('')
   const [loading, setLoading] = useState(true)
 
+  async function search(text: string, cat: string) {
+    setLoading(true)
+    const params = new URLSearchParams({ q: text, category: cat })
+    const res = await fetch('/api/search?' + params)
+    setProducts(await res.json())
+    setLoading(false)
+  }
+
   useEffect(() => {
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then((data) => {
-        setProducts(data)
-        setLoading(false)
-      })
+    search('', '')
   }, [])
 
-  async function onSearch(e: any) {
+  function onSearch(e: React.FormEvent) {
     e.preventDefault()
-    setLoading(true)
-    const res = await fetch('/api/search?q=' + encodeURIComponent(q))
-    const data = await res.json()
-    setProducts(data)
-    setLoading(false)
+    search(q, category)
+  }
+
+  function onCategory(value: string) {
+    setCategory(value)
+    search(q, value)
   }
 
   return (
     <div>
       <form className="row" onSubmit={onSearch}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün ara..." style={{ flex: 1 }} />
+        <select value={category} onChange={(e) => onCategory(e.target.value)} aria-label="Kategori">
+          <option value="">Tümü</option>
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
         <button type="submit">Ara</button>
       </form>
       {loading && <p className="muted">Yükleniyor...</p>}

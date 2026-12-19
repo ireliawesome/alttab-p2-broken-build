@@ -68,7 +68,7 @@ Sepet API'si (`GET /api/cart`) tutarları sunucuda hesaplayıp döner; sayfalar 
 
 ## Arama
 
-`GET /api/search?q=...` → `lib/catalog.ts` → `searchProducts()`. Ad ve açıklamada, büyük/küçük harf duyarsız (ASCII) arar; sonuçlar ada göre sıralıdır, boş arama tüm ürünleri döner. Kullanıcı metni SQL'e eklenmez; `%` ve `_` düz metin olarak aranır.
+`GET /api/search?q=...&category=...` → `lib/catalog.ts` → `searchProducts()`. `category` tam eşleşmeyle filtreler; boşsa ("Tümü") filtre yoktur. Ürün listesindeki seçim kutusu `listCategories()`'ten gelir (tekrarsız, Türkçe alfabetik). Ad ve açıklamada, büyük/küçük harf duyarsız (ASCII) arar; sonuçlar ada göre sıralıdır, boş arama tüm ürünleri döner. Kullanıcı metni SQL'e eklenmez; `%` ve `_` düz metin olarak aranır.
 
 ## Sepet ve sipariş
 
