@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatTL } from '@/utils/money'
 import { formatOrderNo } from '@/utils/order_utils'
-import { ORDER_FAILED_MESSAGE } from '@/lib/messages'
+import { NETWORK_ERROR_MESSAGE, ORDER_FAILED_MESSAGE } from '@/lib/messages'
 
 type Errors = { error?: string; fieldErrors?: Record<string, string> }
 
@@ -47,7 +47,7 @@ export default function CheckoutPage() {
       setBackToCart(res.status === 409)
       if (!data.error && !data.fieldErrors) setErrors({ error: ORDER_FAILED_MESSAGE })
     } catch {
-      setErrors({ error: 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.' })
+      setErrors({ error: NETWORK_ERROR_MESSAGE })
     } finally {
       setSending(false)
     }

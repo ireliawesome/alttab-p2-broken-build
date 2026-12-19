@@ -23,3 +23,5 @@ input, select { padding: 7px; border: 1px solid #ccc; border-radius: 4px; }
 form.row { display: flex; gap: 8px; margin-bottom: 16px; }
 .field-error { display: block; color: #b42318; font-size: 13px; margin-top: 4px; }
 input[aria-invalid='true'] { border-color: #b42318; }
+button.danger { background: #b42318; }
+button:disabled { opacity: 0.6; cursor: default; }

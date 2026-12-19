@@ -1,18 +1,17 @@
 import { notFound } from 'next/navigation'
-import prisma from '@/lib/db'
+import { canCancel, getOrder } from '@/lib/orders'
+import { getSessionCustomerId } from '@/lib/session'
 import { formatTL } from '@/utils/money'
 import { order_status_label } from '@/utils/order_utils'
 import { formatDate } from '@/helpers/date_helpers'
 import Totals from '@/components/Totals'
+import CancelOrderButton from '@/components/CancelOrderButton'
 
 export const dynamic = 'force-dynamic'
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const order = await prisma.order.findUnique({
-    where: { id: Number(id) },
-    include: { items: { include: { product: true } }, customer: true },
-  })
+  const order = await getOrder(Number(id), await getSessionCustomerId())
   if (!order) notFound()
 
   return (
@@ -22,6 +21,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         {formatDate(order.createdAt)} · {order.customer.full_name || order.customer.email} ·{' '}
         {order_status_label(order.status)}
       </p>
+      {order.status === 'CANCELLED' && <div className="alert ok">Bu sipariş iptal edildi; ürünler stoğa geri eklendi.</div>}
       <table>
         <thead>
           <tr>
@@ -43,6 +43,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </tbody>
       </table>
       <Totals subtotal={order.subtotal} discount={order.discount} tax={order.tax} total={order.total} />
+      {canCancel(order.status) && <CancelOrderButton orderId={order.id} />}
     </div>
   )
 }

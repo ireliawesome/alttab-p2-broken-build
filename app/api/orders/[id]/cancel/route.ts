@@ -1,11 +1,8 @@
-import { NextResponse } from 'next/server'
-import prisma from '@/lib/db'
+import { cancelOrder } from '@/lib/orders'
+import { toResponse } from '@/lib/result'
+import { getSessionCustomerId } from '@/lib/session'
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const order = await prisma.order.update({
-    where: { id: Number(id) },
-    data: { status: 'CANCELLED' },
-  })
-  return NextResponse.json(order)
+  return toResponse(await cancelOrder(Number(id), await getSessionCustomerId()))
 }
